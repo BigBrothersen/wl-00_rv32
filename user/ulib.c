@@ -129,6 +129,19 @@ void *memcpy(void *dst, const void *src, unsigned int len) {
     return memmove(dst, src, len);
 }
 
+// void gets(char *buf, int n) {
+//     int i = 0;
+//     int ret;
+//     char c;
+
+//     // Last char is '\0'
+//     while(i + 1 < n) {
+//         ret = read(0, &c, 1);
+//         if (cc < 1)
+//     }
+
+// }
+
 int usergetpid(void) {
     return getpid();
 }

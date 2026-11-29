@@ -32,14 +32,9 @@ int main(void) {
         printf("ERROR init: multiple instance\n");
         exit(1);
     }
-    // char *echo_argv[] = { "echo", "hello", "from", "init", 0 };
-    char *terminal_argv[] = {"terminal", 0};
-
+    char *sh_argv[] = {"sh", 0};
     printf("init: starting (pid %d)\n", getpid());
-    
-    for (;;) {
-        run(terminal_argv);
-        if (wait(0) < 0)
-            sleep(100);
+    while (1) {
+        run(sh_argv);
     }
 }

@@ -5,8 +5,6 @@
 
 // defs
 #define NULL ((void *)0)
-#define MAXARGS 16
-#define MAXBUF 256
 #define INT_MAX 0x7fffffff
 #define INT_MIN (-INT_MAX - 1)
 

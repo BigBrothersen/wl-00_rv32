@@ -152,7 +152,7 @@ void print_proctable()
             state = states[p->state];  
         }
         else {
-            state == "???";
+            state = "???";
         }
         printf("%d %s %s", p->pid, state, p->name);
         printf("\n");
