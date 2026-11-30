@@ -17,7 +17,8 @@ LDFLAGS = -T $K/kernel.ld -nostdlib -ffreestanding $(ARCH) -Wl,--no-warn-rwx-seg
 
 # Source Files
 C_SRC = $K/main.c $K/uart.c $K/kprint.c $K/boot.c $K/csr.c $K/mem.c \
-        $K/vm.c $K/trap.c $K/spinlock.c $K/gpr.c $K/rv.c $K/proc.c $K/syscall.c $K/exec.c $K/plic.c $K/console.c
+        $K/vm.c $K/trap.c $K/spinlock.c $K/gpr.c $K/rv.c $K/proc.c $K/syscall.c $K/exec.c $K/plic.c $K/console.c \
+		$K/virtio_disk.c
 ASM_SRC = $K/boot_asm.S $K/kerneltrap.S $K/usertrap.S $K/usertrapret.S $K/swtch.S
 
 # Object files
@@ -89,20 +90,39 @@ $(INITCODE_HEADER): $U/init.elf $U/echo.elf $U/sh.elf $U/foo.elf $U/kill.elf
 # 	xxd -i $U/foo.elf >> $@
 # --- RUN ---
 
+FSIMG = fs.img
+UPROGS = $U/sh.elf $U/echo.elf $U/kill.elf $U/foo.elf
+
+$(FSIMG): $(UPROGS)
+	rm -rf fsroot && mkdir -p fsroot/bin
+	for f in $(UPROGS); do cp $$f fsroot/bin/$$(basename $$f .elf); done
+	echo "hello from ext2" > fsroot/hello.txt
+	rm -f $@ && mke2fs -q -t ext2 -b 4096 -I 128 -O none,filetype -d fsroot $@ 4M
+
+
 QEMUOPTS = -machine virt -bios none -kernel $(OUTPUT) -nographic -serial mon:stdio -smp $(CPUS)
 
+QEMUOPTS += -global virtio-mmio.force-legacy=false \
+            -drive file=$(FSIMG),if=none,format=raw,id=x0 \
+            -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
 # Exit QEMU with Ctrl-A then X
-qemu: all
+qemu: all $(FSIMG)
 	$(QEMU) $(QEMUOPTS)
 
 # Waits for a debugger: in another terminal run
 #   gdb -ex "target remote :1234" kernel.elf   (or riscv32-unknown-elf-gdb / gdb-multiarch)
-qemu-gdb: all
+qemu-gdb: all $(FSIMG)
 	$(QEMU) $(QEMUOPTS) -s -S
 
 # --- CLEAN ---
 
 clean:
-	rm -f $K/*.o $K/*.d $(OUTPUT) $(INITCODE_HEADER) $U/*.o $U/*.d $U/*.elf $U/*.bin
+	rm -f $K/*.o $K/*.d $(OUTPUT) $(INITCODE_HEADER) $(FSIMG) $U/*.o $U/*.d $U/*.elf $U/*.bin
+	rm -rf fsroot
+
+# Keep user/*.o: they are only built through pattern rules, so make would
+# otherwise treat them as intermediate files and delete them after linking.
+.SECONDARY:
 
 .PHONY: all clean qemu qemu-gdb

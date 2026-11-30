@@ -37,6 +37,9 @@ pagetable_t kptable_make() {
     // Initialize UART
     mappages(kpt, UART_0, UART_0, PAGE_SIZE, PTE_R | PTE_W);
 
+    // Map virtio
+    mappages(kpt, VIRTIO0, VIRTIO0, PAGE_SIZE, PTE_R | PTE_W);
+
     // Map PLIC
     mappages(kpt, PLIC, PLIC, 0x208000, PTE_R | PTE_W);
     

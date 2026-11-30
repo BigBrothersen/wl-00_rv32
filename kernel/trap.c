@@ -10,6 +10,7 @@
 #include "rv.h"
 #include "plic.h"
 #include "uart.h"
+#include "virtio.h"
 
 void kerneltrap();  // kerneltrap.S
 void usertrap();    // usertrap.S
@@ -54,6 +55,7 @@ static int devintr(uint32_t scause)
             // printf("test");
             int irq = plic_claim();
             if (irq == UART_0_IRQ) uart_intr();
+            else if (irq == VIRTIO0_IRQ) virtio_disk_intr();
             if (irq) plic_complete(irq);
             return 3;
         default:

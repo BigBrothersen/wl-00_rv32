@@ -7,6 +7,8 @@
 #include "rv.h"
 #include "uart.h"
 #include "exec.h"
+#include "virtio.h"
+#include "buf.h"
 
 struct cpu cpus[NCPU];
 struct proc proctable[NPROC];
@@ -399,6 +401,14 @@ void forkret()
 {
     struct proc *p = myproc();
     unlock(&p->lock); // still held from scheduler()
+    // static int first = 1;
+    // if (first) {
+    //     first = 0;
+    //     static struct buf b;
+    //     b.blockno = 0;
+    //     virtio_disk_rw(&b, 0);
+    //     printf("block0[1080..1081] = %x %x\n", b.data[1080], b.data[1081]);
+    // }
     utrapret();
 }
 

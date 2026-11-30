@@ -15,6 +15,10 @@
 #define KERNBASE 0x80000000ULL      
 #define MEM_END 0x88000000ULL       // 128 MB RAM
 
+// virtio mmio interface
+#define VIRTIO0     0x10001000
+#define VIRTIO0_IRQ 1
+
 // Pages
 #define PAGE_SIZE 4096              // 4KB page
 #define PAGE_SHIFT 12               // number of bits needed to change to next page 
